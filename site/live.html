@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Monitor · Launch Anatomy</title>
+<meta name="description" content="The most active new pump.fun launches, profiled every 10 minutes with 1-second candles from the CoinGecko API.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<meta name="la-live" content="https://launch-anatomy-inspect.emerge-bcsentinel.workers.dev/api/live">
+<style>
+  .pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--brand);margin-right:8px;vertical-align:middle;box-shadow:0 0 0 0 rgba(75,204,0,.5);animation:pl 2s infinite}
+  @keyframes pl{0%{box-shadow:0 0 0 0 rgba(75,204,0,.45)}70%{box-shadow:0 0 0 10px rgba(75,204,0,0)}100%{box-shadow:0 0 0 0 rgba(75,204,0,0)}}
+  @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+  .pill{font:500 12px var(--mono);border-radius:999px;padding:3px 9px;white-space:nowrap;border:1px solid var(--line2)}
+  .pill.c{background:#FFF4E5;border-color:#F5C77E;color:#92400E}
+  .pill.o{background:#EAF1FF;border-color:#B7CCF7;color:#1E40AF}
+  .pill.i{background:var(--panel2);color:var(--soft)}
+  .pb{display:flex;align-items:center;gap:8px}
+  .pb .bar{width:70px}
+  #rows td a.ins{font-size:12px;color:var(--muted);margin-left:8px}
+  #state{font:13px var(--mono);color:var(--muted)}
+  #state.err{color:var(--amber)}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="./">LAUNCH<span>·</span>ANATOMY</a>
+  <a class="tab" href="./">Report</a>
+  <a class="tab on" href="live.html">Live</a>
+  <a class="tab" href="dashboard.html">Daily dashboard</a>
+  <a class="tab" href="inspect.html">Token inspector</a>
+  <a class="tab" href="./#method">Method</a>
+  <span class="sp"></span>
+  <span class="cg">Data by <span class="cg-mark">CoinGecko API</span></span>
+</div></nav>
+
+<main class="wrap">
+<section class="hero" style="padding-bottom:28px">
+  <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Live · pump.fun · every 10 minutes</div>
+  <h1 style="font-size:clamp(30px,4.4vw,46px)">The most active new pump.fun launches, profiled as they happen.</h1>
+  <p class="lead">Every 10 minutes we read the newest pools from the <strong>CoinGecko API</strong>, take the most active pump.fun launches from the last 30 minutes,
+    measure their first 120 seconds in 1-second candles and score them with the market-only model from the report.</p>
+  <div class="kicker"><span class="chip">Updated <b id="k-u">–</b></span><span class="chip">Runs <b id="k-r">–</b></span><span class="chip">Launches profiled <b id="k-n">–</b></span></div>
+  <div class="tiles" id="tiles"></div>
+  <div id="state" role="status" style="margin-top:14px"></div>
+</section>
+
+<section style="padding-top:28px">
+  <div class="card">
+    <div class="chart-head"><div><h3>Latest profiled launches</h3><p class="muted">Newest first · refreshes on its own every minute</p></div>
+      <div class="legend"><span class="pill c">coordinated-like</span><span class="pill i">inconclusive</span><span class="pill o">organic-like</span></div></div>
+    <div class="tscroll"><table>
+      <thead><tr><th>Launched (UTC)</th><th>Token</th><th class="r">Volume 1 h</th><th class="r">Peak at</th><th class="r">Rise</th><th class="r">Drop after</th><th class="r">Volume 120 s</th><th>First 120 s</th><th>Market profile</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="attr"><span>Data by CoinGecko API · model: Launch Anatomy report</span><span id="a-n"></span></div>
+  </div>
+  <p class="muted" style="font-size:13px;margin:16px 0 0;max-width:900px">The market profile is a statistical read of public price and volume in a launch's first 120 seconds. It is not a Trenchwatch label,
+    says nothing about who launched a token, can be wrong and is not financial advice. Only the most active launches are profiled, so this list is not every pump.fun launch, and because early volume weighs heavily in the model, a list of very active launches leans towards the coordinated-like profile.</p>
+</section>
+
+<section>
+  <div class="callout">
+    <h3>By the time a launch shows up here, its first two minutes are over.</h3>
+    <p style="margin:6px 0 14px">Trenchwatch flags coordinated launches in the seconds after creation, by API and webhook.</p>
+    <a class="btn" href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap row">
+  <span>Launch Anatomy · by Ivan Alonso, creator of <a href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a> · Long Tail hackathon (Superteam × CoinGecko API)</span>
+  <span>Market data: <span class="cg-mark">Data by CoinGecko API</span> · Not financial advice</span>
+</div></footer>
+
+<script src="assets/charts.js"></script>
+<script>
+{
+  const API = document.querySelector('meta[name="la-live"]').content;
+  const $ = id => document.getElementById(id);
+  const usd = n => n == null ? "–" : "$" + Math.round(n).toLocaleString("en-US");
+  const ago = iso => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; };
+  let REP = null;
+
+  function tile(label, value, sub) {
+    const d = document.createElement("div"); d.className = "tile";
+    d.innerHTML = '<div class="lbl"></div><div class="val"></div><div class="cmp"></div>';
+    d.querySelector(".lbl").textContent = label; d.querySelector(".val").textContent = value; d.querySelector(".cmp").textContent = sub || "";
+    return d;
+  }
+
+  async function load() {
+    let D;
+    try {
+      const r = await fetch(API, { cache: "no-store" });
+      if (!(r.headers.get("content-type") || "").includes("json")) throw new Error("offline");
+      D = await r.json();
+    } catch (e) { $("state").textContent = "The live feed is not reachable from this copy of the page."; $("state").className = "err"; return; }
+    $("state").textContent = ""; $("state").className = "";
+    if (!D.updated_utc) { $("state").textContent = "Waiting for the first run (every 10 minutes)."; return; }
+    $("k-u").textContent = ago(D.updated_utc); $("k-r").textContent = (D.runs || 0).toLocaleString("en-US");
+    $("k-n").textContent = (D.analysed_total || 0).toLocaleString("en-US");
+    const L = D.last_24h || { analysed: 0, coordinated_like: 0, organic_like: 0 }, n = L.analysed || 0;
+    const T = $("tiles"); T.textContent = "";
+    T.append(tile("Profiled, last 24 h", n.toLocaleString("en-US"), "most active launches only"),
+             tile("Coordinated-like", n ? Math.round(100 * L.coordinated_like / n) + "%" : "–", L.coordinated_like + " launches"),
+             tile("Organic-like", n ? Math.round(100 * L.organic_like / n) + "%" : "–", L.organic_like + " launches"),
+             tile("Model agreement", REP ? REP.profile.accuracy_pct.toFixed(1) + "%" : "–", "with Trenchwatch labels, unseen days"));
+
+    const tb = $("rows"); tb.textContent = "";
+    for (const l of D.launches || []) {
+      const tr = document.createElement("tr");
+      const td = (txt, cls) => { const c = document.createElement("td"); if (cls) c.className = cls; if (txt != null) c.textContent = txt; tr.appendChild(c); return c; };
+      const t1 = td(l.launch_utc.slice(11, 16) + " · " + ago(l.launch_utc));
+      const tk = td(null); const a = document.createElement("a");
+      a.href = "https://www.geckoterminal.com/solana/tokens/" + encodeURIComponent(l.mint); a.target = "_blank"; a.rel = "noopener";
+      a.textContent = (l.symbol || l.mint.slice(0, 6)).slice(0, 18); tk.appendChild(a);
+      const ins = document.createElement("a"); ins.className = "ins"; ins.href = "inspect.html?mint=" + encodeURIComponent(l.mint); ins.textContent = "inspect"; tk.appendChild(ins);
+      td(usd(l.volume_1h_usd), "r"); td(l.seconds_to_peak + " s", "r");
+      td((l.rise_to_peak_pct >= 0 ? "+" : "") + Math.round(l.rise_to_peak_pct) + "%", "r");
+      td(l.drop_after_peak_pct >= 0.5 ? "−" + Math.round(l.drop_after_peak_pct) + "%" : "0%", "r");
+      td(usd(l.volume_120s_usd), "r");
+      const sp = td(null); if (l.path && l.path.length > 1) LA.spark(sp, l.path, l.profile === "coordinated-like" ? "var(--coord)" : l.profile === "organic-like" ? "var(--org)" : "var(--muted)");
+      const pr = td(null); const w = document.createElement("div"); w.className = "pb";
+      const pill = document.createElement("span"); pill.className = "pill " + (l.profile === "coordinated-like" ? "c" : l.profile === "organic-like" ? "o" : "i"); pill.textContent = l.profile;
+      const bar = document.createElement("div"); bar.className = "bar"; const s = document.createElement("span");
+      s.style.width = Math.round(100 * l.probability) + "%"; s.style.background = "var(--coord)"; bar.appendChild(s);
+      const pc = document.createElement("span"); pc.className = "mono"; pc.style.fontSize = "12px"; pc.textContent = Math.round(100 * l.probability) + "%";
+      w.append(pill, bar, pc); pr.appendChild(w);
+      tb.appendChild(tr);
+    }
+    $("a-n").textContent = (D.launches || []).length + " launches shown";
+  }
+
+  fetch("data/report.json").then(r => r.json()).then(r => { REP = r; }).catch(() => {}).finally(load);
+  setInterval(load, 60000);
+}
+</script>
+</body>
+</html>

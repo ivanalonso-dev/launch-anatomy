@@ -1,0 +1,14 @@
+# Launch Anatomy · Worker: token inspector + live launch monitor (no secrets here: the CoinGecko key is a Worker secret)
+name = "launch-anatomy-inspect"
+main = "inspect-worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+# Live launch monitor: runs every 10 minutes
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Storage for the live monitor results
+[[kv_namespaces]]
+binding = "LIVE"
+id = "8b08f96dfe174c51a7f29e2419fc8c4b"

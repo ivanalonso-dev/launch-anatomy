@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launch Anatomy · Trenchwatch</title>
+<meta name="description" content="Second-by-second anatomy of coordinated vs organic pump.fun launches, measured with CoinGecko API on-chain data and Trenchwatch launch labels.">
+<meta property="og:title" content="Launch Anatomy: coordinated pump.fun launches peak in 5 seconds">
+<meta property="og:description" content="22,836 pump.fun launches over 10 days, 1-second candles from the CoinGecko API, labelled by Trenchwatch.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="./">LAUNCH<span>·</span>ANATOMY</a>
+  <a class="tab on" href="./">Report</a>
+  <a class="tab" href="live.html">Live</a>
+  <a class="tab" href="dashboard.html">Daily dashboard</a>
+  <a class="tab" href="inspect.html">Token inspector</a>
+  <a class="tab" href="#method">Method</a>
+  <span class="sp"></span>
+  <span class="cg">Data by <span class="cg-mark">CoinGecko API</span></span>
+</div></nav>
+
+<main class="wrap">
+<section class="hero">
+  <div class="eyebrow">Research · pump.fun · Solana</div>
+  <h1>Coordinated pump.fun launches peak in <span style="color:var(--lime)" id="h-peak">5 seconds</span>.</h1>
+  <p class="lead">We followed <strong id="h-n">22,836</strong> pump.fun launches second by second with the <strong>CoinGecko API</strong>'s 1-second candles, split into launches that
+    <strong>Trenchwatch</strong> flagged as coordinated and organic ones. Coordinated launches top out faster, climb about twice as high, trade
+    <strong id="h-x">18×</strong> the volume in their first two minutes, and then fade into a trickle of trades rather than a second wave.</p>
+  <div class="kicker">
+    <span class="chip">Sample <b id="k-days">23 Nov 2026</b></span>
+    <span class="chip">Tokens <b id="k-n">22,836</b></span>
+    <span class="chip">CoinGecko coverage <b id="k-cov">95%</b></span>
+    <span class="chip">Resolution <b>1 second</b></span>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <p class="muted" style="font-size:14px;margin:22px 0 0;max-width:820px"><strong style="color:var(--soft)">About.</strong> Launch Anatomy is an independent companion to
+    <a href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a>, built by its creator, Ivan Alonso. Trenchwatch supplies the launch labels;
+    this site checks them against public market data from the CoinGecko API.</p>
+</section>
+
+<section id="f1">
+  <div class="finding">
+    <div>
+      <div class="num">FINDING 01</div>
+      <h2>The first ten seconds decide everything</h2>
+      <p>Median price path of every launch, relative to its first traded price. Coordinated launches jump within <strong>3 seconds</strong> and are already
+        below their launch price two minutes later. The organic median barely moves: most organic launches simply do not attract early buyers.</p>
+      <p class="muted" style="font-size:14px">Shaded band: 25th–75th percentile. The median path is smoother than any single launch, because each token peaks at a different second.</p>
+    </div>
+    <div class="card">
+      <div class="chart-head"><div><h3>Price vs launch price, first 120 seconds</h3><p class="muted">Median across tokens · 1-second candles</p></div>
+        <div class="legend"><span class="key"><i class="c"></i>Coordinated</span><span class="key"><i class="o"></i>Organic</span></div></div>
+      <div class="chart" id="c-path"></div>
+      <div class="attr"><span>Data by CoinGecko API · labels by Trenchwatch (24–48 h delay)</span><span id="a-path"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="f2">
+  <div class="finding">
+    <div>
+      <div class="num">FINDING 02</div>
+      <h2>Faster to the top</h2>
+      <p>Share of launches that have already printed their 2-minute high by each second. <strong id="f2-c">72%</strong> of coordinated launches peak within
+        10 seconds, against <strong id="f2-o">59%</strong> of organic ones. Half of the coordinated launches are at their high by second <strong id="f2-m">4</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="chart-head"><div><h3>Launches that have reached their peak</h3><p class="muted">Cumulative share by second after launch</p></div>
+        <div class="legend"><span class="key"><i class="c"></i>Coordinated</span><span class="key"><i class="o"></i>Organic</span></div></div>
+      <div class="chart" id="c-peak"></div>
+      <div class="attr"><span>Data by CoinGecko API · labels by Trenchwatch</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="f3">
+  <div class="finding">
+    <div>
+      <div class="num">FINDING 03</div>
+      <h2>Front-loaded volume</h2>
+      <p>Coordinated launches trade a median <strong id="f3-v">$4,227</strong> in the first 120 seconds versus <strong id="f3-vo">$238</strong> for organic ones, and
+        <strong id="f3-s">61%</strong> of that volume lands in the first 10 seconds. The curve below is the median cumulative share of each launch's 2-minute volume.</p>
+    </div>
+    <div class="card">
+      <div class="chart-head"><div><h3>Cumulative share of 2-minute volume</h3><p class="muted">Median across tokens · 1-second candles</p></div>
+        <div class="legend"><span class="key"><i class="c"></i>Coordinated</span><span class="key"><i class="o"></i>Organic</span></div></div>
+      <div class="chart" id="c-vol"></div>
+      <div class="attr"><span>Data by CoinGecko API · labels by Trenchwatch</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="f4">
+  <div class="finding">
+    <div>
+      <div class="num">FINDING 04</div>
+      <h2>A trickle, not a second wave</h2>
+      <p>One hypothesis was that coordinated launches are kept alive so trading terminals index them and bring a second wave of buyers.
+        The data shows a different picture: <strong id="f4-c">82%</strong> of coordinated launches keep trading after minute 2 (vs
+        <strong id="f4-o">44%</strong> of organic ones), but a later volume spike appears in only <strong id="f4-w">9%</strong> of them (organic: <strong id="f4-wo">8%</strong>),
+        and a new high above the launch peak in <strong id="f4-h">7%</strong> (organic: <strong id="f4-ho">10%</strong>). What follows the launch window is a slow trickle of small trades.</p>
+    </div>
+    <div class="card">
+      <div class="chart-head"><div><h3>Share of first-hour volume by minute (minutes 1–60)</h3><p class="muted">Minute 0 (the launch minute) carries about half of the first hour and is left out of the scale</p></div>
+        <div class="legend"><span class="key"><i class="c"></i>Coordinated</span><span class="key"><i class="o"></i>Organic</span></div></div>
+      <div class="chart" id="c-min"></div>
+      <div class="attr"><span>Data by CoinGecko API · 1-minute candles</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="f5">
+  <div class="finding">
+    <div>
+      <div class="num">FINDING 05</div>
+      <h2>Two minutes of public market data tell the groups apart</h2>
+      <p>Six traits read from CoinGecko's 1-second candles (2-minute volume, rise, drop after the peak, time to peak, how front-loaded the volume is and how many
+        seconds traded) feed a simple logistic model. Without any wallet data, it agrees with Trenchwatch's labels for <strong id="f5-a">84%</strong> of launches
+        on days it never saw.</p>
+      <p class="muted" style="font-size:14px" id="f5-m">Evaluation: leave-one-day-out.</p>
+      <p><a href="inspect.html">Run the profile on any pump.fun token →</a></p>
+    </div>
+    <div class="card">
+      <div class="chart-head"><div><h3>Market-only profile vs Trenchwatch labels</h3><p class="muted">Balanced sample · coordinated vs organic</p></div></div>
+      <div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px" id="f5-tiles"></div>
+      <p style="font-size:14px;margin:16px 0 0" id="f5-how">How it was tested: for each of the days, the model is fitted on the other days and scored on the held-out one, so every number above
+        comes from launches the model had not seen. The same model runs in the token inspector.</p>
+      <div class="attr"><span>Data by CoinGecko API · labels by Trenchwatch</span><span id="f5-n"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="eyebrow">Examples</div>
+  <h2>Example launches from each group</h2>
+  <p>Four launches per group, spread across the group's range (20th to 80th percentile of rise to peak). Every mint links to GeckoTerminal, CoinGecko's on-chain explorer.
+    Labels describe on-chain launch patterns, not people or projects.</p>
+  <div class="card tscroll" id="ex"></div>
+</section>
+
+<section id="api">
+  <div class="eyebrow">Built on the CoinGecko API</div>
+  <h2>How the CoinGecko API made this possible</h2>
+  <p>pump.fun is the definition of the long tail: tens of thousands of new tokens a day, most of them worth a few thousand dollars and dead within minutes.
+    The CoinGecko API had on-chain data for <strong id="api-cov">95%</strong> of them, and its <strong>1-second OHLCV</strong> is fine-grained enough to see a launch that is over in seconds.</p>
+  <div class="card">
+    <div class="ep">
+      <code>GET /onchain/networks/solana/tokens/{mint}/pools</code><span class="muted">Find each token's pool, DEX (pump.fun curve or migrated), liquidity and 24 h volume.</span><span class="badge">1 call / token</span>
+      <code>GET /onchain/networks/solana/pools/{pool}/ohlcv/second</code><span class="muted">1-second candles for the first 120 seconds: launch price, peak, drawdown, volume per second.</span><span class="badge paid">paid plans</span>
+      <code>GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=1</code><span class="muted">1-minute candles for the first hour: is there a second wave?</span><span class="badge">1 call / token</span>
+      <code>GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=5</code><span class="muted">5-minute candles for the first 24 hours: survival, activity, 24 h volume.</span><span class="badge">1 call / token</span>
+    </div>
+    <div class="attr"><span id="api-calls">~13,000 API calls · Analyst plan · 400 calls/min, parallel workers, resumable</span><span>Endpoints: CoinGecko API v3 on-chain (GeckoTerminal data)</span></div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="eyebrow">Method</div>
+  <h2>Method and limits</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Pipeline</h3>
+      <p><strong>1 · Labels.</strong> Trenchwatch publishes a daily library of every launch it reads on Solana launchpads, with a risk label. We take pump.fun launches,
+        call <em>coordinated</em> those labelled HIGH or ELEVATED and <em>organic</em> those labelled LOW, and sample an equal number of organic launches. Only mint, time and label are used.</p>
+      <p><strong>2 · Market data.</strong> For each mint the CoinGecko API returns its pools and candles at 1 s, 1 min and 5 min resolution around launch.</p>
+      <p><strong>3 · Aggregation.</strong> Medians and percentiles per group. Only aggregates and a few example tokens are published; the code is open source.</p>
+    </div>
+    <div class="card">
+      <h3>Limits</h3>
+      <p><strong>Labels are Trenchwatch's.</strong> How a launch is flagged is not part of this project; labels are computed with the registry at export time.
+        What this project adds is an independent, public measurement of how the two groups behave in the market.</p>
+      <p><strong>Who trades is not visible.</strong> Candles show price and volume, not wallets, so the trickle after minute 2 cannot be attributed to bots or to new buyers from market data alone.</p>
+      <p><strong>Publication delay.</strong> Labels are published 24–48 h after the fact. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="callout">
+    <h3>Market data confirms it afterwards. Trenchwatch flags it while it happens.</h3>
+    <p style="margin:6px 0 14px">Launch Anatomy uses Trenchwatch's delayed public labels and checks them with CoinGecko market data. Trenchwatch itself flags coordinated launches in the seconds after creation, by API and webhook.</p>
+    <a class="btn" href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a>
+    <a class="btn ghost" href="inspect.html" style="margin-left:8px">Inspect a token</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap row">
+  <span>Launch Anatomy · by Ivan Alonso, creator of <a href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a> · Long Tail hackathon (Superteam × CoinGecko API)</span>
+  <span>Market data: <span class="cg-mark">Data by CoinGecko API</span> · Not financial advice</span>
+</div></footer>
+
+<script src="assets/charts.js"></script>
+<script>
+const C = "var(--coord)", O = "var(--org)";
+const fmt = n => n.toLocaleString("en-US");
+const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+const pctf = v => (v > 0 ? "+" : "") + v.toFixed(0) + "%";
+const day = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+Promise.all([fetch("data/report.json").then(r => r.json()), fetch("data/examples.json").then(r => r.json())]).then(([R, EX]) => {
+  const c = R.cohorts.coordinated, o = R.cohorts.organic, mc = c.metrics, mo = o.metrics;
+  const n = mc.tokens + mo.tokens, cov = (mc.tokens * mc.covered_by_coingecko_pct + mo.tokens * mo.covered_by_coingecko_pct) / n;
+  const x = Math.round(mc.volume_120s_median_usd / mo.volume_120s_median_usd);
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  set("h-peak", mc.seconds_to_peak.median + " seconds"); set("h-n", fmt(n)); set("h-x", x + "×"); set("k-n", fmt(n));
+  set("k-cov", cov.toFixed(0) + "%"); set("api-cov", cov.toFixed(0) + "%");
+  set("k-days", R.days.length === 1 ? day(R.days[0]) : day(R.days[0]) + " – " + day(R.days[R.days.length - 1]) + " (" + R.days.length + " days)");
+  set("f2-c", mc.peak_within_10s_pct.toFixed(0) + "%"); set("f2-o", mo.peak_within_10s_pct.toFixed(0) + "%"); set("f2-m", mc.seconds_to_peak.median);
+  set("f3-v", usd(mc.volume_120s_median_usd)); set("f3-vo", usd(mo.volume_120s_median_usd)); set("f3-s", mc.volume_share_first_10s_median_pct.toFixed(0) + "%");
+  set("f4-w", mc.second_wave_pct.toFixed(0) + "%"); set("f4-wo", mo.second_wave_pct.toFixed(0) + "%");
+  set("f4-h", mc.new_high_after_2min_pct.toFixed(0) + "%"); set("f4-ho", mo.new_high_after_2min_pct.toFixed(0) + "%");
+  set("f4-c", mc.trades_after_2min_pct.toFixed(0) + "%"); set("f4-o", mo.trades_after_2min_pct.toFixed(0) + "%");
+  set("api-calls", "~" + fmt(Math.round(n * 4 / 100) * 100) + " API calls · Analyst plan · ≤400 calls/min, parallel, resumable");
+  set("a-path", fmt(mc.with_1s_candles) + " coordinated · " + fmt(mo.with_1s_candles) + " organic");
+
+  // finding 05
+  const P = R.profile, byDay = Object.values(P.accuracy_by_day_pct || {});
+  set("f5-a", P.accuracy_pct.toFixed(0) + "%");
+  set("f5-m", "Evaluation: " + P.method + ", " + fmt(P.tokens) + " launches with 1-second data" +
+      (byDay.length > 1 ? "; accuracy by held-out day " + Math.min(...byDay).toFixed(0) + "–" + Math.max(...byDay).toFixed(0) + "%." : "."));
+  set("f5-n", fmt(P.tokens) + " launches");
+  const F5 = document.getElementById("f5-tiles");
+  for (const [l, v] of [["Agreement with labels", P.accuracy_pct.toFixed(1) + "%"], ["Precision (coordinated)", P.precision_coordinated_pct.toFixed(1) + "%"],
+                        ["Recall (coordinated)", P.recall_coordinated_pct.toFixed(1) + "%"], ["AUC", P.auc != null ? P.auc.toFixed(2) : "–"]]) {
+    const d = document.createElement("div"); d.className = "tile"; d.innerHTML = '<div class="lbl"></div><div class="val" style="font-size:28px"></div>';
+    d.querySelector(".lbl").textContent = l; d.querySelector(".val").textContent = v; F5.appendChild(d);
+  }
+
+  // tiles
+  const tiles = [
+    ["Median time to peak", mc.seconds_to_peak.median + " s", mo.seconds_to_peak.median + " s"],
+    ["Median rise to peak", pctf(mc.rise_to_peak_median_pct), pctf(mo.rise_to_peak_median_pct)],
+    ["Median volume, first 120 s", usd(mc.volume_120s_median_usd), usd(mo.volume_120s_median_usd)],
+    ["Median drop after peak (120 s)", "−" + mc.drop_after_peak_median_pct.toFixed(0) + "%", "−" + mo.drop_after_peak_median_pct.toFixed(0) + "%"],
+  ];
+  const T = document.getElementById("tiles");
+  for (const [l, a, b] of tiles) {
+    const d = document.createElement("div"); d.className = "tile";
+    d.innerHTML = '<div class="lbl"></div><div class="val"></div><div class="cmp"><span class="key"><i class="c"></i>coordinated</span><span class="key"><i class="o"></i><span class="ov"></span> organic</span></div>';
+    d.querySelector(".lbl").textContent = l; d.querySelector(".val").textContent = a; d.querySelector(".ov").textContent = b; T.appendChild(d);
+  }
+
+  const secs = c.price_path_median.map((_, i) => i);
+  const toPct = a => a.map(v => v == null ? null : (v - 1) * 100);
+  LA.lineChart(document.getElementById("c-path"), {
+    xs: secs, xTicks: [0, 10, 20, 30, 60, 90, 120], xFmt: v => v + "s", yFmt: v => (v > 0 ? "+" : "") + v.toFixed(0) + "%",
+    tipTitle: s => "second " + s, tipFmt: v => (v > 0 ? "+" : "") + v.toFixed(1) + "%", ref: { y: 0, label: "launch price" },
+    series: [
+      { name: "coordinated", color: C, values: toPct(c.price_path_median), lo: toPct(c.price_path_p25), hi: toPct(c.price_path_p75) },
+      { name: "organic", color: O, values: toPct(o.price_path_median), lo: toPct(o.price_path_p25), hi: toPct(o.price_path_p75) },
+    ],
+    marks: (() => { const v = toPct(c.price_path_median), i = v.indexOf(Math.max(...v)); return [{ x: i, y: v[i], color: C, label: "median peak · second " + i }]; })(),
+  });
+
+  const cum = h => { const t = h.reduce((a, b) => a + b, 0); let s = 0; return h.map(v => (s += v) / t * 100); };
+  const pk = { c: cum(c.seconds_to_peak_hist).slice(0, 61), o: cum(o.seconds_to_peak_hist).slice(0, 61) };
+  LA.lineChart(document.getElementById("c-peak"), {
+    xs: pk.c.map((_, i) => i), xTicks: [0, 5, 10, 20, 30, 40, 50, 60], xFmt: v => v + "s", yMin: 0, yMax: 100, yFmt: v => v + "%",
+    tipTitle: s => "by second " + s, tipFmt: v => v.toFixed(0) + "%",
+    series: [{ name: "coordinated", color: C, values: pk.c }, { name: "organic", color: O, values: pk.o }],
+    marks: [{ x: 10, y: pk.c[10], color: C, label: pk.c[10].toFixed(0) + "% by 10 s", dx: 8, dy: -8 },
+            { x: 10, y: pk.o[10], color: O, label: pk.o[10].toFixed(0) + "%", dx: 8, dy: 16 }],
+  });
+
+  LA.lineChart(document.getElementById("c-vol"), {
+    xs: secs, xTicks: [0, 10, 20, 30, 60, 90, 120], xFmt: v => v + "s", yMin: 0, yMax: 100, yFmt: v => v + "%",
+    tipTitle: s => "by second " + s, tipFmt: v => v.toFixed(0) + "%",
+    series: [{ name: "coordinated", color: C, values: c.volume_cumshare_median.map(v => v * 100) },
+             { name: "organic", color: O, values: o.volume_cumshare_median.map(v => v * 100) }],
+    marks: [{ x: 10, y: c.volume_cumshare_median[10] * 100, color: C, label: (c.volume_cumshare_median[10] * 100).toFixed(0) + "% by 10 s" }],
+  });
+
+  const mins = c.minute_volume_share.slice(1).map((_, i) => i + 1);
+  LA.lineChart(document.getElementById("c-min"), {
+    xs: mins, xTicks: [1, 10, 20, 30, 40, 50, 60], xFmt: v => "m" + v, yMin: 0, yFmt: v => v.toFixed(0) + "%",
+    tipTitle: m => "minute " + m, tipFmt: v => v.toFixed(2) + "%",
+    series: [{ name: "coordinated", color: C, values: c.minute_volume_share.slice(1).map(v => v * 100) },
+             { name: "organic", color: O, values: o.minute_volume_share.slice(1).map(v => v * 100) }],
+  });
+
+  // examples
+  const box = document.getElementById("ex"), t = document.createElement("table");
+  t.innerHTML = '<thead><tr><th>Group</th><th>Token</th><th>Mint</th><th>Launch (UTC)</th><th class="r">Peak at</th><th class="r">Rise</th><th class="r">Drop after</th><th class="r">Volume 120 s</th><th>First 120 s</th></tr></thead>';
+  const tb = document.createElement("tbody");
+  for (const [g, col] of [["coordinated", C], ["organic", O]]) for (const e of EX[g].slice(0, 4)) {
+    const tr = document.createElement("tr");
+    const cells = [g, e.symbol || "–", null, e.launch_utc.replace("T", " ").replace("Z", ""), e.seconds_to_peak + " s", pctf(e.rise_to_peak_pct), (e.drop_after_peak_pct >= 0.5 ? "−" + e.drop_after_peak_pct.toFixed(0) + "%" : "0%"), usd(e.volume_120s_usd), null];
+    cells.forEach((v, i) => {
+      const td = document.createElement("td"); if (i >= 4 && i <= 7) td.className = "r";
+      if (i === 0) { td.innerHTML = '<span class="key"><i></i></span> '; td.querySelector("i").style.background = col; td.append(v); }
+      else if (i === 2) { const a = document.createElement("a"); a.href = "https://www.geckoterminal.com/solana/tokens/" + encodeURIComponent(e.mint); a.target = "_blank"; a.rel = "noopener"; a.textContent = e.mint.slice(0, 6) + "…" + e.mint.slice(-4); td.appendChild(a); }
+      else if (i === 8) { LA.spark(td, e.price_path, col); }
+      else td.textContent = v;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb); box.appendChild(t);
+});
+</script>
+</body>
+</html>

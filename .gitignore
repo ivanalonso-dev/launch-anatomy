@@ -1,0 +1,22 @@
+# Secrets: never committed
+.env
+.env.*
+*.key
+# Raw per-token data stays local (only aggregated results are published)
+data/cohorts_*.json
+data/outcomes_*.json
+# Local run logs
+*_salida.txt
+__pycache__/
+# Server helpers and private extracts never go public (server address, raw labels)
+servidor/
+data/biblioteca/
+*.partial.jsonl
+# Cloudflare wrangler local state
+.wrangler/
+node_modules/
+# Local Windows helpers and legacy test files (not part of the project)
+*.bat
+scripts/
+prueba_coingecko*
+*.txt

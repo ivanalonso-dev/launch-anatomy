@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Inspector · Launch Anatomy</title>
+<meta name="description" content="Paste a pump.fun token mint and see its first 120 seconds in 1-second candles from the CoinGecko API, compared with coordinated and organic launches.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<meta name="la-api" content="https://launch-anatomy-inspect.emerge-bcsentinel.workers.dev/api/inspect">
+<style>
+  .row-in{display:flex;gap:10px;margin-top:22px} .row-in .btn{white-space:nowrap;border:0;cursor:pointer}
+  @media (max-width:600px){.row-in{flex-direction:column}}
+  .try{margin-top:12px;font:12px var(--mono);color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .try button{font:12px var(--mono);background:transparent;color:var(--soft);border:1px solid var(--line2);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .try button:hover{border-color:var(--lime);color:var(--fg)}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;font:13px var(--mono);color:var(--soft);margin:6px 0 0}
+  .meta b{color:var(--fg);font-weight:500}
+  .verdict{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .verdict .big{font:700 26px var(--display)}
+  .bar{height:8px;border-radius:4px;background:var(--panel2);position:relative;overflow:hidden;min-width:120px}
+  .bar span{position:absolute;inset:0 auto 0 0;border-radius:4px}
+  .trait td:first-child{color:var(--fg)}
+  #status{font:13px var(--mono);color:var(--muted);min-height:20px;margin-top:12px}
+  #status.err{color:var(--amber)}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="./">LAUNCH<span>·</span>ANATOMY</a>
+  <a class="tab" href="./">Report</a>
+  <a class="tab" href="live.html">Live</a>
+  <a class="tab" href="dashboard.html">Daily dashboard</a>
+  <a class="tab on" href="inspect.html">Token inspector</a>
+  <a class="tab" href="./#method">Method</a>
+  <span class="sp"></span>
+  <span class="cg">Data by <span class="cg-mark">CoinGecko API</span></span>
+</div></nav>
+
+<main class="wrap">
+<section class="hero" style="padding-bottom:28px">
+  <div class="eyebrow">Token inspector · pump.fun</div>
+  <h1 style="font-size:clamp(30px,4.4vw,46px)">What did the first 120 seconds of a launch look like?</h1>
+  <p class="lead">Paste a pump.fun token mint. The inspector pulls its launch window from the <strong>CoinGecko API</strong> in 1-second candles and compares it with
+    the patterns of thousands of coordinated and organic launches from the report.</p>
+  <form class="row-in" id="f">
+    <input class="mint" id="mint" placeholder="Solana token mint, e.g. 6yrPD3…87H7pump" autocomplete="off" spellcheck="false" aria-label="Token mint address">
+    <button class="btn" type="submit">Inspect</button>
+  </form>
+  <p class="muted" style="font-size:13px;margin:10px 0 0"><strong style="color:var(--soft)">Solana tokens only.</strong> Works with any Solana token listed on CoinGecko (pump.fun and other Solana launchpads).
+    Addresses from other networks, such as Ethereum, Base or Sui (<span class="mono">0x…</span>), are not supported.</p>
+  <div class="try" id="try"><span>Try an example:</span></div>
+  <div id="status" role="status"></div>
+</section>
+
+<div id="out" hidden>
+<section style="padding-top:28px">
+  <div class="card">
+    <div class="chart-head">
+      <div><h3 id="t-name">Token</h3>
+        <div class="meta"><span>Mint <b id="t-mint"></b></span><span>Launch <b id="t-launch"></b> UTC</span><span>Pool <b id="t-dex"></b></span><span id="t-links"></span></div></div>
+    </div>
+    <div class="tiles" id="tiles" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card">
+    <div class="chart-head"><div><h3>First 120 seconds vs the two groups</h3><p class="muted">Price relative to launch price · 1-second candles</p></div>
+      <div class="legend"><span class="key"><i style="background:var(--fg);height:3px"></i>This token</span><span class="key"><i class="c"></i>Coordinated median</span><span class="key"><i class="o"></i>Organic median</span></div></div>
+    <div class="chart" id="c-path"></div>
+    <div class="attr"><span>Data by CoinGecko API · group medians: Launch Anatomy report</span><span id="a-res"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="verdict">
+      <div><div class="lbl mono muted" style="font-size:12px">LAUNCH PROFILE</div><div class="big" id="v-big">–</div></div>
+      <p id="v-text" style="margin:0;max-width:640px"></p>
+    </div>
+    <div class="tscroll" style="margin-top:16px"><table id="traits"><thead><tr><th>Trait</th><th class="r">This token</th><th>Percentile among coordinated</th><th>Percentile among organic</th><th>Pushes towards</th><th class="r">Model weight</th></tr></thead><tbody></tbody></table></div>
+    <p class="muted" style="font-size:13px;margin:14px 0 0">The profile compares market behaviour only. It is not a Trenchwatch label, it says nothing about who launched the token, and it is not financial advice.</p>
+  </div>
+
+  <div class="card">
+    <div class="chart-head"><div><h3>First hour, minute by minute</h3><p class="muted">Volume (USD) per 1-minute candle</p></div></div>
+    <div class="chart" id="c-min"></div>
+    <div class="attr"><span>Data by CoinGecko API</span><span id="a-min"></span></div>
+  </div>
+</section>
+</div>
+
+<section>
+  <div class="callout">
+    <h3>This is the view after the fact.</h3>
+    <p style="margin:6px 0 14px">Trenchwatch flags coordinated launches seconds after creation, before this pattern is visible in market data.</p>
+    <a class="btn" href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap row">
+  <span>Launch Anatomy · by Ivan Alonso, creator of <a href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a> · Long Tail hackathon (Superteam × CoinGecko API)</span>
+  <span>Market data: <span class="cg-mark">Data by CoinGecko API</span> · Not financial advice</span>
+</div></footer>
+
+<script src="assets/charts.js"></script>
+<script>
+const API = (document.querySelector('meta[name="la-api"]').content || "/api/inspect");   // set to the Worker URL on deploy
+const $ = id => document.getElementById(id);
+const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+const sgn = v => (v > 0 ? "+" : "") + v.toFixed(0) + "%";
+let R = null, EX = null;
+
+function pctRank(qs, v) {           // qs: 21 quantiles (0,5,...,100%) -> percentile of v
+  if (v <= qs[0]) return 0; if (v >= qs[20]) return 100;
+  for (let i = 1; i <= 20; i++) if (v <= qs[i]) { const a = qs[i - 1], b = qs[i]; return 5 * (i - 1) + 5 * (b > a ? (v - a) / (b - a) : 0.5); }
+  return 100;
+}
+function pathFrom(series1s, p0) {
+  const by = {}; series1s.forEach(r => by[r[0]] = r[3]);
+  let last = p0; const out = []; for (let t = 0; t <= 120; t++) { if (by[t] != null) last = by[t]; out.push((last / p0 - 1) * 100); } return out;
+}
+function status(msg, err) { $("status").textContent = msg || ""; $("status").className = err ? "err" : ""; }
+
+async function inspect(mint) {
+  mint = mint.trim(); if (!mint) return;
+  if (/^0x[0-9a-fA-F]/.test(mint)) { status("This token is not on Solana (0x… addresses belong to Ethereum, Base, Sui and other networks). The inspector only reads Solana tokens.", true); return; }
+  history.replaceState(null, "", "?mint=" + encodeURIComponent(mint));
+  status("Fetching launch window from the CoinGecko API…");
+  let d = null;
+  try {
+    const r = await fetch(API + "?mint=" + encodeURIComponent(mint));
+    const ct = r.headers.get("content-type") || "";
+    if (!ct.includes("application/json")) throw new Error("offline");
+    d = await r.json();
+    if (!r.ok) throw new Error(d.error || "The inspector could not read this token.");
+  } catch (e) {
+    const ex = [...EX.coordinated, ...EX.organic].find(x => x.mint === mint);
+    if (ex) { d = fromExample(ex); status("Showing stored report data for this example."); }
+    else if (e.message === "offline" || e.message === "Failed to fetch" || e instanceof SyntaxError) {
+      status("The live inspector is not connected on this copy of the page. Try one of the examples above, or open the published site.", true); return;
+    } else { status(e.message, true); return; }
+  }
+  if (!d.metrics) {
+    if (d.series_1m && d.series_1m.length) { renderMinutes(d); status("CoinGecko has no 1-second candles for this launch (older launch or no trades in its first 2 minutes). Showing its first hour in 1-minute candles."); }
+    else status("CoinGecko lists this token, but has no candles for its launch window.", true);
+    return;
+  }
+  if (!d.fromExample) status("");
+  render(d);
+}
+function fromExample(e) {
+  return { fromExample: true, mint: e.mint, symbol: e.symbol, launch_utc: e.launch_utc, launch_dex: "pump-fun", pools: [],
+    path: e.price_path.map(v => (v - 1) * 100), series_1m: [],
+    metrics: { seconds_to_peak: e.seconds_to_peak, rise_to_peak_pct: e.rise_to_peak_pct, drop_after_peak_pct: e.drop_after_peak_pct, volume_120s_usd: e.volume_120s_usd, volume_share_first_10s_pct: null } };
+}
+
+function renderMinutes(d) {
+  $("out").hidden = false;
+  $("t-name").textContent = (d.symbol || "Token") + (d.migrated ? " · migrated" : "");
+  $("t-mint").textContent = d.mint.slice(0, 6) + "…" + d.mint.slice(-6);
+  $("t-launch").textContent = (d.launch_utc || "").replace("T", " ").replace("Z", "").slice(0, 19);
+  $("t-dex").textContent = d.launch_dex || "–";
+  $("tiles").textContent = "";
+  $("c-path").parentElement.hidden = true;
+  $("traits").closest(".card").hidden = true;
+  const mm = d.series_1m.filter(r => r[0] >= 0);
+  $("c-min").parentElement.hidden = false;
+  LA.lineChart($("c-min"), { xs: mm.map(r => Math.round(r[0] / 60)), xFmt: v => "m" + v, yMin: 0, yFmt: v => "$" + Math.round(v).toLocaleString("en-US"),
+    tipTitle: x => "minute " + x, area: true, series: [{ name: "volume", color: "var(--lime)", values: mm.map(r => r[4]) }] });
+  $("a-min").textContent = mm.filter(r => r[4] > 0).length + " active minutes";
+}
+
+function render(d) {
+  $("c-path").parentElement.hidden = false;
+  $("traits").closest(".card").hidden = false;
+  $("out").hidden = false;
+  const m = d.metrics, qc = R.cohorts.coordinated.quantiles, qo = R.cohorts.organic.quantiles;
+  $("t-name").textContent = (d.symbol || "Token") + (d.migrated ? " · migrated" : "");
+  $("t-mint").textContent = d.mint.slice(0, 6) + "…" + d.mint.slice(-6);
+  $("t-launch").textContent = (d.launch_utc || "").replace("T", " ").replace("Z", "").slice(0, 19);
+  $("t-dex").textContent = d.launch_dex || "–";
+  const L = $("t-links"); L.textContent = "";
+  const a = document.createElement("a"); a.href = "https://www.geckoterminal.com/solana/tokens/" + encodeURIComponent(d.mint); a.target = "_blank"; a.rel = "noopener"; a.textContent = "GeckoTerminal ↗"; L.appendChild(a);
+
+  const tiles = [["Time to peak", m.seconds_to_peak + " s", R.cohorts.coordinated.metrics.seconds_to_peak.median + " s", R.cohorts.organic.metrics.seconds_to_peak.median + " s"],
+    ["Rise to peak", sgn(m.rise_to_peak_pct), sgn(R.cohorts.coordinated.metrics.rise_to_peak_median_pct), sgn(R.cohorts.organic.metrics.rise_to_peak_median_pct)],
+    ["Drop after peak", "−" + m.drop_after_peak_pct.toFixed(0) + "%", "−" + R.cohorts.coordinated.metrics.drop_after_peak_median_pct.toFixed(0) + "%", "−" + R.cohorts.organic.metrics.drop_after_peak_median_pct.toFixed(0) + "%"],
+    ["Volume, first 120 s", usd(m.volume_120s_usd), usd(R.cohorts.coordinated.metrics.volume_120s_median_usd), usd(R.cohorts.organic.metrics.volume_120s_median_usd)]];
+  const T = $("tiles"); T.textContent = "";
+  for (const [l, v, c, o] of tiles) {
+    const e = document.createElement("div"); e.className = "tile";
+    e.innerHTML = '<div class="lbl"></div><div class="val"></div><div class="cmp"><span class="key"><i class="c"></i><span class="a"></span></span><span class="key"><i class="o"></i><span class="b"></span></span></div>';
+    e.querySelector(".lbl").textContent = l; e.querySelector(".val").textContent = v;
+    e.querySelector(".a").textContent = c + " median"; e.querySelector(".b").textContent = o + " median"; T.appendChild(e);
+  }
+
+  const path = d.path || pathFrom(d.series_1s, m.price_launch);
+  const toPct = arr => arr.map(v => (v - 1) * 100);
+  LA.lineChart($("c-path"), {
+    xs: path.map((_, i) => i), xTicks: [0, 10, 20, 30, 60, 90, 120], xFmt: v => v + "s", yFmt: v => (v > 0 ? "+" : "") + v.toFixed(0) + "%",
+    tipTitle: s => "second " + s, tipFmt: v => (v > 0 ? "+" : "") + v.toFixed(1) + "%", ref: { y: 0, label: "launch price" },
+    series: [{ name: "coordinated median", color: "var(--coord)", values: toPct(R.cohorts.coordinated.price_path_median) },
+             { name: "organic median", color: "var(--org)", values: toPct(R.cohorts.organic.price_path_median) },
+             { name: "this token", color: "var(--fg)", values: path }],
+    marks: [{ x: m.seconds_to_peak, y: path[Math.min(120, m.seconds_to_peak)], color: "var(--fg)", label: "peak · " + m.seconds_to_peak + " s" }],
+  });
+  $("a-res").textContent = d.series_1s ? d.series_1s.length + " seconds with trades" : "";
+
+  // traits: where the token sits in each group's distribution, and how much each pushes the market-only model
+  const M = R.profile.model, P = R.profile;
+  const fv = [Math.log10((m.volume_120s_usd || 0) + 1), Math.log1p(Math.min(Math.max(m.rise_to_peak_pct / 100, 0), 50)),
+              m.drop_after_peak_pct / 100, Math.min(Math.max(m.seconds_to_peak, 0), 120) / 120,
+              m.volume_share_first_10s_pct == null ? null : m.volume_share_first_10s_pct / 100,
+              m.seconds_with_trades == null ? null : Math.log1p(m.seconds_with_trades)];
+  const z = fv.map((v, i) => v == null ? 0 : (v - M.mu[i]) / M.sd[i]);       // missing trait -> average (no push)
+  const contrib = z.map((v, i) => v * M.w[i + 1]);
+  const logit = M.w[0] + contrib.reduce((a, b) => a + b, 0), prob = 1 / (1 + Math.exp(-logit));
+  const traits = [["Volume, first 120 s", "volume_120s_usd", m.volume_120s_usd, usd, 0],
+    ["Rise to peak", "rise_to_peak_pct", m.rise_to_peak_pct, sgn, 1],
+    ["Drop after peak", "drop_after_peak_pct", m.drop_after_peak_pct, v => (v >= 0.5 ? "−" + v.toFixed(0) : "0") + "%", 2],
+    ["Time to peak", "seconds_to_peak", m.seconds_to_peak, v => v + " s", 3]];
+  if (m.volume_share_first_10s_pct != null) traits.push(["Volume in first 10 s", "volume_share_first_10s_pct", m.volume_share_first_10s_pct, v => v.toFixed(0) + "%", 4]);
+  const ord = n => { n = Math.round(n); const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+  const tb = document.querySelector("#traits tbody"); tb.textContent = "";
+  let votes = 0;
+  for (const [name, k, v, f, fi] of traits) {
+    const pc = pctRank(qc[k], v), po = pctRank(qo[k], v), c = contrib[fi];
+    const closer = c > 0.15 ? "coordinated" : c < -0.15 ? "organic" : "neutral";
+    if (closer === "coordinated") votes++;
+    const tr = document.createElement("tr"); tr.className = "trait";
+    const cell = (txt, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = txt; tr.appendChild(td); return td; };
+    cell(name); cell(f(v), "r");
+    for (const [p, col] of [[pc, "var(--coord)"], [po, "var(--org)"]]) {
+      const td = document.createElement("td"); const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;gap:10px;align-items:center";
+      const bar = document.createElement("div"); bar.className = "bar"; const s = document.createElement("span"); s.style.width = p + "%"; s.style.background = col; bar.appendChild(s);
+      const t = document.createElement("span"); t.textContent = ord(p); wrap.append(bar, t); td.appendChild(wrap); tr.appendChild(td);
+    }
+    cell(closer); cell((c >= 0 ? "+" : "−") + Math.abs(c).toFixed(2), "r");
+    tb.appendChild(tr);
+  }
+  const n = traits.length;
+  $("v-big").textContent = prob >= 0.7 ? "Coordinated-like" : prob <= 0.3 ? "Organic-like" : "Inconclusive";
+  $("v-text").textContent = `Market-only model: ${(prob * 100).toFixed(0)}% match with the coordinated launch pattern (${votes} of ${n} traits push towards coordinated). Validated ${P.method} on ${P.tokens.toLocaleString("en-US")} launches, it agrees with Trenchwatch's labels ${P.accuracy_pct.toFixed(1)}% of the time.`;
+
+  // minute chart
+  const mm = (d.series_1m || []).filter(r => r[0] >= 0);
+  if (mm.length > 1) {
+    $("c-min").parentElement.hidden = false;
+    LA.lineChart($("c-min"), { xs: mm.map(r => Math.round(r[0] / 60)), xFmt: v => "m" + v, yMin: 0, yFmt: v => "$" + Math.round(v).toLocaleString("en-US"),
+      tipTitle: x => "minute " + x, area: true, series: [{ name: "volume", color: "var(--lime)", values: mm.map(r => r[4]) }] });
+    $("a-min").textContent = mm.filter(r => r[4] > 0).length + " active minutes";
+  } else $("c-min").parentElement.hidden = true;
+  $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+Promise.all([fetch("data/report.json").then(r => r.json()), fetch("data/examples.json").then(r => r.json())]).then(([r, ex]) => {
+  R = r; EX = ex;
+  const tr = $("try");
+  for (const e of [ex.coordinated[2], ex.organic[2], ex.coordinated[3]]) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = e.symbol || e.mint.slice(0, 6);
+    b.onclick = () => { $("mint").value = e.mint; inspect(e.mint); }; tr.appendChild(b);
+  }
+  const q = new URLSearchParams(location.search).get("mint"); if (q) { $("mint").value = q; inspect(q); }
+});
+$("f").addEventListener("submit", e => { e.preventDefault(); inspect($("mint").value); });
+</script>
+</body>
+</html>

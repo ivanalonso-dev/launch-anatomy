@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Dashboard · Launch Anatomy</title>
+<meta name="description" content="Daily launch anatomy of coordinated vs organic pump.fun launches, from CoinGecko API 1-second candles and Trenchwatch labels.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="./">LAUNCH<span>·</span>ANATOMY</a>
+  <a class="tab" href="./">Report</a>
+  <a class="tab" href="live.html">Live</a>
+  <a class="tab on" href="dashboard.html">Daily dashboard</a>
+  <a class="tab" href="inspect.html">Token inspector</a>
+  <a class="tab" href="./#method">Method</a>
+  <span class="sp"></span>
+  <span class="cg">Data by <span class="cg-mark">CoinGecko API</span></span>
+</div></nav>
+
+<main class="wrap">
+<section class="hero" style="padding-bottom:28px">
+  <div class="eyebrow">Daily dashboard · pump.fun</div>
+  <h1 style="font-size:clamp(30px,4.4vw,46px)">Does the pattern hold every day?</h1>
+  <p class="lead">One row per closed day: every coordinated pump.fun launch Trenchwatch labelled and an equal sample of organic ones, measured with the CoinGecko API.
+    A new day is added once its labels are published (24–48 h delay).</p>
+  <div class="kicker"><span class="chip">Days <b id="k-d">–</b></span><span class="chip">Launches measured <b id="k-n">–</b></span><span class="chip">Updated <b id="k-u">–</b></span></div>
+</section>
+
+<section style="padding-top:28px">
+  <div class="grid2" id="charts"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="chart-head"><div><h3>Daily figures</h3><p class="muted">Medians per day · C = coordinated · O = organic</p></div>
+      <div class="legend"><span class="key"><i class="c"></i>Coordinated</span><span class="key"><i class="o"></i>Organic</span></div></div>
+    <div class="tscroll"><div id="tbl"></div></div>
+    <div class="attr"><span>Data by CoinGecko API · labels by Trenchwatch (24–48 h delay)</span></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap row">
+  <span>Launch Anatomy · by Ivan Alonso, creator of <a href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a> · Long Tail hackathon (Superteam × CoinGecko API)</span>
+  <span>Market data: <span class="cg-mark">Data by CoinGecko API</span> · Not financial advice</span>
+</div></footer>
+
+<script src="assets/charts.js"></script>
+<script>
+const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+const dshort = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+fetch("data/daily.json").then(r => r.json()).then(D => {
+  const days = D.days;
+  document.getElementById("k-d").textContent = days.length;
+  document.getElementById("k-n").textContent = days.reduce((a, d) => a + d.coordinated.tokens + d.organic.tokens, 0).toLocaleString("en-US");
+  document.getElementById("k-u").textContent = D.generated_utc.slice(0, 10);
+
+  const specs = [
+    ["Median time to peak", "seconds", d => d.seconds_to_peak.median, v => (Number.isInteger(v) ? v : v.toFixed(1)) + " s"],
+    ["Median rise to peak", "% above launch price", d => d.rise_to_peak_median_pct, v => "+" + v.toFixed(0) + "%"],
+    ["Median volume, first 120 s", "USD", d => d.volume_120s_median_usd, usd],
+    ["Peak within 10 s", "% of launches", d => d.peak_within_10s_pct, v => v.toFixed(0) + "%"],
+  ];
+  const box = document.getElementById("charts");
+  for (const [title, unit, get, f] of specs) {
+    const card = document.createElement("div"); card.className = "card";
+    card.innerHTML = '<div class="chart-head"><div><h3></h3><p class="muted"></p></div></div><div class="chart"></div><div class="attr"><span>Data by CoinGecko API</span></div>';
+    card.querySelector("h3").textContent = title; card.querySelector("p").textContent = unit + " · by day";
+    box.appendChild(card);
+    const ch = card.querySelector(".chart");
+    if (days.length < 2) { ch.innerHTML = '<p class="muted mono" style="font-size:13px">One day so far: ' + f(get(days[0].coordinated)) + ' coordinated vs ' + f(get(days[0].organic)) + ' organic. The trend appears as days are added.</p>'; continue; }
+    const xs = days.map((_, i) => i);
+    LA.lineChart(ch, { xs, width: 480, height: 260, xTicks: xs, xFmt: i => dshort(days[i].date_utc), yMin: 0, yFmt: v => f(v).replace("+", ""),
+      tipTitle: i => days[i].date_utc, tipFmt: f,
+      series: [{ name: "coordinated", color: "var(--coord)", values: days.map(d => get(d.coordinated)) },
+               { name: "organic", color: "var(--org)", values: days.map(d => get(d.organic)) }] });
+  }
+
+  const cols = [["Day", d => d.date_utc], ["Launches C / O", d => d.coordinated.tokens + " / " + d.organic.tokens],
+    ["Coverage C / O", d => d.coordinated.covered_by_coingecko_pct.toFixed(0) + "% / " + d.organic.covered_by_coingecko_pct.toFixed(0) + "%"],
+    ["Time to peak", d => d.coordinated.seconds_to_peak.median + " s / " + d.organic.seconds_to_peak.median + " s"],
+    ["Rise to peak", d => "+" + d.coordinated.rise_to_peak_median_pct.toFixed(0) + "% / +" + d.organic.rise_to_peak_median_pct.toFixed(0) + "%"],
+    ["Drop after peak", d => "−" + d.coordinated.drop_after_peak_median_pct.toFixed(0) + "% / −" + d.organic.drop_after_peak_median_pct.toFixed(0) + "%"],
+    ["Volume 120 s", d => usd(d.coordinated.volume_120s_median_usd) + " / " + usd(d.organic.volume_120s_median_usd)],
+    ["Trades after 2 min", d => d.coordinated.trades_after_2min_pct.toFixed(0) + "% / " + d.organic.trades_after_2min_pct.toFixed(0) + "%"]];
+  LA.table(document.getElementById("tbl"), cols.map(c => c[0]), days.slice().reverse().map(d => cols.map(c => c[1](d))));
+});
+</script>
+</body>
+</html>

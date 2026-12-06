@@ -1,0 +1,54 @@
+{
+ "date_utc": "sample",
+ "note": "The 8 example launches shown on launch-anatomy.pages.dev (public). Labels by Trenchwatch.",
+ "tokens": [
+  {
+   "mint": "4WF8cE9gRhXRX446rfUrRZcYuo5qPTnToRyQftREpump",
+   "symbol": "Miku",
+   "launch_utc": "2026-11-26T04:26:56Z",
+   "cohort": "coordinated"
+  },
+  {
+   "mint": "2Ge27mo2i9ZevQvUDmNA19MRXTjfZbwHyUZEJp7ihpKB",
+   "symbol": "LEADER",
+   "launch_utc": "2026-12-02T21:19:19Z",
+   "cohort": "coordinated"
+  },
+  {
+   "mint": "6ZM4GSctwCSTTKJ2qXnzR91MqvrvZZnbxWzg4Hakpump",
+   "symbol": "FIX6900",
+   "launch_utc": "2026-11-26T14:58:08Z",
+   "cohort": "coordinated"
+  },
+  {
+   "mint": "EsBdKpbS3AeQbARvR4xbs8gzmmLmSuUxpDNsxZxXpump",
+   "symbol": "BUILD",
+   "launch_utc": "2026-11-30T18:13:25Z",
+   "cohort": "coordinated"
+  },
+  {
+   "mint": "7EboKgFkhqnmACwoS7bJcsJVuXT8ipRvqPjxhrH9pump",
+   "symbol": "BANANA",
+   "launch_utc": "2026-11-23T20:36:06Z",
+   "cohort": "organic"
+  },
+  {
+   "mint": "9nxRFWQan3gzD7e5PWwqjPmMXQskRefvt9CyTehupump",
+   "symbol": "sol",
+   "launch_utc": "2026-11-28T04:08:28Z",
+   "cohort": "organic"
+  },
+  {
+   "mint": "33gxdpi5M2n8fU5mLWQcSTiZ13qvnEHob5Z34hhq3UyE",
+   "symbol": "ENTRY",
+   "launch_utc": "2026-11-25T16:36:22Z",
+   "cohort": "organic"
+  },
+  {
+   "mint": "BExBzxZA7Han9Ry9MW1p756HzddhSEiTxkHGqgMipump",
+   "symbol": "ch",
+   "launch_utc": "2026-11-27T13:11:56Z",
+   "cohort": "organic"
+  }
+ ]
+}

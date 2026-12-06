@@ -1,0 +1,2 @@
+# For `npx wrangler dev`: copy to worker/.dev.vars (git-ignored). In production use `npx wrangler secret put COINGECKO_API_KEY`.
+COINGECKO_API_KEY=your_coingecko_pro_api_key

@@ -10,7 +10,7 @@ For every token:
 
 The API key is read from the COINGECKO_API_KEY environment variable and is never written anywhere.
 
-Usage: COINGECKO_API_KEY=... python scripts/02_coingecko.py data/cohorts_<date>.json
+Usage: COINGECKO_API_KEY=... python pipeline/02_coingecko.py data/cohorts_<date>.json
 Output: data/outcomes_<date>.json
 """
 import json
@@ -26,6 +26,10 @@ import requests
 
 BASE = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana"
 KEY = os.environ.get("COINGECKO_API_KEY", "")
+if not KEY and Path(".env").exists():      # optional local .env (git-ignored); see .env.example
+    for _l in Path(".env").read_text(encoding="utf-8").splitlines():
+        if _l.strip().startswith("COINGECKO_API_KEY="):
+            KEY = _l.split("=", 1)[1].strip().strip('"')
 MAX_PER_MIN = 400   # Analyst plan allows 500 calls/min; stay below
 WORKERS = 12
 _lock = threading.Lock()

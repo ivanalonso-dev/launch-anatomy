@@ -1,6 +1,7 @@
 # Secrets: never committed
 .env
 .env.*
+!.env.example
 *.key
 # Raw per-token data stays local (only aggregated results are published)
 data/cohorts_*.json
@@ -20,3 +21,9 @@ node_modules/
 scripts/
 prueba_coingecko*
 *.txt
+# Worker local secrets
+.dev.vars
+# Sample run outputs and the demo video sources
+data/sample/outcomes_*
+data/sample/site_data/
+video/

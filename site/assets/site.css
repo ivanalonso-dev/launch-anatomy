@@ -117,3 +117,8 @@ input.mint:focus{outline:2px solid var(--lime);outline-offset:1px}
 footer{background:var(--panel2);border-top:1px solid var(--line);padding:36px 0 48px;font:12px var(--mono);color:var(--muted)}
 footer .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .cg-mark{color:var(--fg)}
+
+/* CoinGecko attribution links (brand.coingecko.com/resources/attribution-guide) */
+a.cg,a.cg-mark,a.cga{color:inherit}
+a.cg:hover,a.cg-mark:hover,a.cga:hover{color:var(--lime)}
+.share{display:inline-flex;align-items:center;gap:8px;margin-top:18px}

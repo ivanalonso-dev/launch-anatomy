@@ -46,9 +46,9 @@ each token's close carried forward between trades.
 - **Model:** logistic regression on standardised traits (L2-regularised, plain NumPy), coordinated = 1. Coefficients are published in `site/data/report.json`
   and the token inspector applies the same model in the browser.
 - **Evaluation: leave-one-day-out.** For each day, the model is fitted on the other days and scores the held-out day.
-  - Pooled result: accuracy **84.2 %**, precision (coordinated) 80.7 %, recall 91.6 %,
-    specificity 76.3 %, AUC 0.90, over 21,640 launches.
-  - Accuracy by held-out day: 77–86 %.
+  - Pooled result: accuracy **84.1 %**, precision (coordinated) 80.6 %, recall 91.3 %,
+    specificity 76.3 %, AUC 0.90, over 24,511 launches (23 Nov – 3 Dec 2026).
+  - Accuracy by held-out day: 76–86 %.
 - **What drives it:** 2-minute volume carries most of the signal; timing and shape add a little.
 - **What it is not:** it does not replicate Trenchwatch's detection. It shows how much of the difference is visible in public market data after the fact.
 - **Earlier version:** a percentile likelihood-ratio profile scored 82.5 % in-sample on one day but fell to 58 % out of sample, because heavy tails flattened
@@ -56,6 +56,9 @@ each token's close carried forward between trades.
 
 ## 5. Limits
 
+- **Launch pool:** tokens that later migrated (about 2 %) are measured on their own earliest pump.fun pool, not on their biggest pool today.
+- **Labels over time:** from 3 Dec 2026 Trenchwatch lists high-frequency trading bots as a separate category. The 3 Dec figures stay in line with
+  earlier days (median peak 5 s, model accuracy 83.4 % on that held-out day).
 - Candles carry no wallets, so market data cannot say who trades after the launch window: bots or new buyers.
 - Some organic launches have no CoinGecko pool or no 1-second candles (no trades). They count in coverage and are left out of the per-second metrics.
 - Medians of many tiny tokens. Individual launches vary a lot, as the percentile bands show.

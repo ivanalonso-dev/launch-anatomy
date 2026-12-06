@@ -18,7 +18,7 @@
   <a class="tab" href="inspect.html">Token inspector</a>
   <a class="tab" href="./#method">Method</a>
   <span class="sp"></span>
-  <span class="cg">Data by <span class="cg-mark">CoinGecko API</span></span>
+  <a class="cg" href="https://www.coingecko.com/en/api?utm_source=launch-anatomy&amp;utm_medium=referral" target="_blank" rel="noopener">Powered by <span class="cg-mark">CoinGecko API</span></a>
 </div></nav>
 
 <main class="wrap">
@@ -36,14 +36,14 @@
     <div class="chart-head"><div><h3>Daily figures</h3><p class="muted">Medians per day · C = coordinated · O = organic</p></div>
       <div class="legend"><span class="key"><i class="c"></i>Coordinated</span><span class="key"><i class="o"></i>Organic</span></div></div>
     <div class="tscroll"><div id="tbl"></div></div>
-    <div class="attr"><span>Data by CoinGecko API · labels by Trenchwatch (24–48 h delay)</span></div>
+    <div class="attr"><span><a class="cga" href="https://www.coingecko.com/en/api?utm_source=launch-anatomy&amp;utm_medium=referral" target="_blank" rel="noopener">Powered by CoinGecko API</a> · labels by Trenchwatch (24–48 h delay)</span></div>
   </div>
 </section>
 </main>
 
 <footer><div class="wrap row">
   <span>Launch Anatomy · by Ivan Alonso, creator of <a href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a> · Long Tail hackathon (Superteam × CoinGecko API)</span>
-  <span>Market data: <span class="cg-mark">Data by CoinGecko API</span> · Not financial advice</span>
+  <span>Market data: <a class="cg-mark" href="https://www.coingecko.com/en/api?utm_source=launch-anatomy&amp;utm_medium=referral" target="_blank" rel="noopener">Powered by CoinGecko API</a> · Not financial advice</span>
 </div></footer>
 
 <script src="assets/charts.js"></script>
@@ -65,7 +65,7 @@ fetch("data/daily.json").then(r => r.json()).then(D => {
   const box = document.getElementById("charts");
   for (const [title, unit, get, f] of specs) {
     const card = document.createElement("div"); card.className = "card";
-    card.innerHTML = '<div class="chart-head"><div><h3></h3><p class="muted"></p></div></div><div class="chart"></div><div class="attr"><span>Data by CoinGecko API</span></div>';
+    card.innerHTML = '<div class="chart-head"><div><h3></h3><p class="muted"></p></div></div><div class="chart"></div><div class="attr"><span><a class="cga" href="https://www.coingecko.com/en/api?utm_source=launch-anatomy&amp;utm_medium=referral" target="_blank" rel="noopener">Powered by CoinGecko API</a></span></div>';
     card.querySelector("h3").textContent = title; card.querySelector("p").textContent = unit + " · by day";
     box.appendChild(card);
     const ch = card.querySelector(".chart");

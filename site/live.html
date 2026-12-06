@@ -33,7 +33,7 @@
   <a class="tab" href="inspect.html">Token inspector</a>
   <a class="tab" href="./#method">Method</a>
   <span class="sp"></span>
-  <span class="cg">Data by <span class="cg-mark">CoinGecko API</span></span>
+  <a class="cg" href="https://www.coingecko.com/en/api?utm_source=launch-anatomy&amp;utm_medium=referral" target="_blank" rel="noopener">Powered by <span class="cg-mark">CoinGecko API</span></a>
 </div></nav>
 
 <main class="wrap">
@@ -44,6 +44,7 @@
     measure their first 120 seconds in 1-second candles and score them with the market-only model from the report.</p>
   <div class="kicker"><span class="chip">Updated <b id="k-u">–</b></span><span class="chip">Runs <b id="k-r">–</b></span><span class="chip">Launches profiled <b id="k-n">–</b></span></div>
   <div class="tiles" id="tiles"></div>
+  <a class="btn ghost share" id="share-x" href="https://x.com/intent/post?url=https%3A%2F%2Flaunch-anatomy.pages.dev%2Flive.html" target="_blank" rel="noopener">Share on X</a>
   <div id="state" role="status" style="margin-top:14px"></div>
 </section>
 
@@ -55,7 +56,7 @@
       <thead><tr><th>Launched (UTC)</th><th>Token</th><th class="r">Volume 1 h</th><th class="r">Peak at</th><th class="r">Rise</th><th class="r">Drop after</th><th class="r">Volume 120 s</th><th>First 120 s</th><th>Market profile</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
-    <div class="attr"><span>Data by CoinGecko API · model: Launch Anatomy report</span><span id="a-n"></span></div>
+    <div class="attr"><span><a class="cga" href="https://www.coingecko.com/en/api?utm_source=launch-anatomy&amp;utm_medium=referral" target="_blank" rel="noopener">Powered by CoinGecko API</a> · model: Launch Anatomy report</span><span id="a-n"></span></div>
   </div>
   <p class="muted" style="font-size:13px;margin:16px 0 0;max-width:900px">The market profile is a statistical read of public price and volume in a launch's first 120 seconds. It is not a Trenchwatch label,
     says nothing about who launched a token, can be wrong and is not financial advice. Only the most active launches are profiled, so this list is not every pump.fun launch, and because early volume weighs heavily in the model, a list of very active launches leans towards the coordinated-like profile.</p>
@@ -72,7 +73,7 @@
 
 <footer><div class="wrap row">
   <span>Launch Anatomy · by Ivan Alonso, creator of <a href="https://trenchwatch.dev" target="_blank" rel="noopener">Trenchwatch</a> · Long Tail hackathon (Superteam × CoinGecko API)</span>
-  <span>Market data: <span class="cg-mark">Data by CoinGecko API</span> · Not financial advice</span>
+  <span>Market data: <a class="cg-mark" href="https://www.coingecko.com/en/api?utm_source=launch-anatomy&amp;utm_medium=referral" target="_blank" rel="noopener">Powered by CoinGecko API</a> · Not financial advice</span>
 </div></footer>
 
 <script src="assets/charts.js"></script>
@@ -109,6 +110,8 @@
              tile("Organic-like", n ? Math.round(100 * L.organic_like / n) + "%" : "–", L.organic_like + " launches"),
              tile("Model agreement", REP ? REP.profile.accuracy_pct.toFixed(1) + "%" : "–", "with Trenchwatch labels, unseen days"));
 
+    if (n) $("share-x").href = "https://x.com/intent/post?text=" + encodeURIComponent("Last 24 h: " + n + " of the most active new pump.fun launches profiled from their first 120 seconds, "
+      + Math.round(100 * L.coordinated_like / n) + "% look coordinated. Live, with @coingecko_api 1-second candles.") + "&url=" + encodeURIComponent("https://launch-anatomy.pages.dev/live.html");
     const tb = $("rows"); tb.textContent = "";
     for (const l of D.launches || []) {
       const tr = document.createElement("tr");

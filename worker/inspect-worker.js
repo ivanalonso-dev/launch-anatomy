@@ -94,7 +94,7 @@ async function inspect(mint, key) {
     pools: pools.map(p => ({ dex: p.dex, pool: p.pool, reserve_usd: Math.round(p.reserve_usd), volume_24h_usd: Math.round(p.volume_24h_usd) })),
     series_1s: s.filter(r => r[5] > 0).map(r => [r[0] - t0, r[2], r[3], r[4], round(r[5], 2)]),
     series_1m: m.map(r => [r[0] - t0, r[2], r[3], r[4], round(r[5], 2)]),
-    metrics: null, attribution: "Data by CoinGecko API",
+    metrics: null, attribution: "Powered by CoinGecko API",
   };
   out.metrics = launchMetrics(s, m, t0);
   return out;
@@ -157,6 +157,7 @@ async function liveRun(env) {
       const mint = base.replace(/^solana_/, ""), t0 = Math.floor(Date.parse(p.attributes.pool_created_at) / 1000);
       const age = now - t0;
       if (!mint || seen.has(mint) || age < MIN_AGE_S || age > MAX_AGE_S) continue;
+      seen.add(mint);                          // a token can show up twice (two pages, two pools): keep it once
       const v = p.attributes.volume_usd || {}, tx = (p.attributes.transactions || {}).h1 || {};
       cand.push({ mint, pool: p.attributes.address, name: p.attributes.name, t0,
                   vol: +v.h1 || +v.m30 || +v.m15 || 0, traders: (tx.buyers || 0) + (tx.sellers || 0) });
@@ -187,14 +188,15 @@ async function liveRun(env) {
       path: pathOf(s, met.price_launch, c.t0),
     });
   }
-  const launches = fresh.concat(prev.launches).slice(0, LIVE_KEEP);
+  const keep = new Set();
+  const launches = fresh.concat(prev.launches).filter(l => !keep.has(l.mint) && keep.add(l.mint)).slice(0, LIVE_KEEP);
   const day = launches.filter(l => Date.parse(l.launch_utc) / 1000 > now - 86400);
   await env.LIVE.put("live", JSON.stringify({
     updated_utc: new Date().toISOString().replace(/\.\d+Z$/, "Z"), runs: (prev.runs || 0) + 1,
     analysed_total: (prev.analysed_total || 0) + fresh.length, candidates_last_run: cand.length,
     last_24h: { analysed: day.length, coordinated_like: day.filter(l => l.profile === "coordinated-like").length,
                 organic_like: day.filter(l => l.profile === "organic-like").length },
-    model_accuracy_pct: null, attribution: "Data by CoinGecko API", launches,
+    model_accuracy_pct: null, attribution: "Powered by CoinGecko API", launches,
   }));
 }
 

@@ -6,7 +6,7 @@ Base URL: `https://pro-api.coingecko.com/api/v3/onchain` (plan: Analyst) · Head
 
 ### `GET /networks/solana/tokens/{mint}/pools`
 - **Why:** find where a pump.fun token trades, whether it is still on the bonding curve (`dex = pump-fun`) or has migrated, and its liquidity.
-- **Result:** CoinGecko had pools for 99.8 % of coordinated and 92.4 % of organic launches in the sample (22,836 launches, 10 days). Most are tokens worth a few thousand
+- **Result:** CoinGecko had pools for 99.8 % of coordinated and 92.7 % of organic launches in the sample (25,574 launches, 11 days). Most are tokens worth a few thousand
   dollars that were dead within minutes.
 
 ### `GET /networks/solana/pools/{pool}/ohlcv/second?aggregate=1`
@@ -20,14 +20,22 @@ Base URL: `https://pro-api.coingecko.com/api/v3/onchain` (plan: Analyst) · Head
 ### `GET /networks/solana/pools/{pool}/ohlcv/minute?aggregate=5`
 - **Why:** first 24 hours: how long a token keeps trading and its 24 h volume.
 
+### `GET /networks/solana/new_pools?page=1..5`
+- **Why:** the live monitor. Every 10 minutes a Cloudflare cron reads the newest Solana pools, keeps pump.fun launches aged 3–30 minutes,
+  ranks them by 1-hour volume and profiles the top 8 with the 1-second and 1-minute endpoints above.
+
 ## Volume and engineering
 
-- **Load:** 4 calls per token, about 91,000 calls for 22,836 launches over 10 days. That is under a fifth of the plan’s monthly allowance.
+- **Load:** 4 calls per token, about 102,000 calls for 25,574 launches over 11 days, plus about 1,000 to re-measure migrated tokens on their launch pool. That is about a fifth of the plan’s monthly allowance.
 - **Rate limit:** a global limit of 400 calls per minute shared by 12 workers, with backoff on HTTP 429.
 - **Resumable:** every finished token is appended to a progress file, so a stopped run continues where it left off.
+- **Launch pool:** for a token that later migrated, the launch is measured on its own earliest pump.fun pool, not on its biggest pool today
+  (`02b_launch_pool.py` re-measures earlier runs).
+- **Live monitor:** at most 5 + 16 calls every 10 minutes (about 3,000 a day); results kept in Workers KV.
 - **Token inspector:** a Cloudflare Worker keeps the key as a secret, makes 3 calls per inspected token and caches finished launch windows at the edge
   for 24 h, because past candles do not change.
 
 ## Attribution
 
-Every screen that shows market data carries **"Data by CoinGecko API"**.
+Following CoinGecko's [attribution guide](https://brand.coingecko.com/resources/attribution-guide), every screen that shows market data carries
+**"Powered by CoinGecko API"**, linked to `https://www.coingecko.com/en/api`, next to the data (navigation bar, under each chart and table, and in the footer).

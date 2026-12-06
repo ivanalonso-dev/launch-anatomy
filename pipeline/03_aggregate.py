@@ -232,9 +232,13 @@ def band(rows, p):
 
 
 def main():
-    files = sorted({f for a in sys.argv[1:] for f in glob.glob(a)})
+    args = sys.argv[1:]
+    out = Path("site/data")
+    if "--out" in args:                      # e.g. --out data/sample/site_data, to try it without touching the site
+        i = args.index("--out"); out = Path(args[i + 1]); del args[i:i + 2]
+    files = sorted({f for a in args for f in glob.glob(a)})
     if not files:
-        sys.exit("usage: python pipeline/03_aggregate.py data/outcomes_*.json")
+        sys.exit("usage: python pipeline/03_aggregate.py data/outcomes_*.json [--out site/data]")
     days, all_toks, by_day = [], [], {}
     for f in files:
         d = json.loads(Path(f).read_text(encoding="utf-8"))
@@ -247,7 +251,7 @@ def main():
         days.append(row)
 
     report = {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "days": [d["date_utc"] for d in days], "source": "Data by CoinGecko API · labels by Trenchwatch",
+              "days": [d["date_utc"] for d in days], "source": "Powered by CoinGecko API · labels by Trenchwatch",
               "cohorts": {}}
     for c in COHORTS:
         toks = [t for t in all_toks if t["cohort"] == c]
@@ -290,7 +294,6 @@ def main():
                   "volume_120s_usd": r(t["s_volume_120s_usd"], 0),
                   "price_path": [r(x, 4) for x in price_path(t)]} for t in pick]
 
-    out = Path("site/data")
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(report), encoding="utf-8")
     (out / "daily.json").write_text(json.dumps({"generated_utc": report["generated_utc"], "days": days}), encoding="utf-8")

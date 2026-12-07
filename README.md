@@ -6,6 +6,8 @@ Entry for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn, De
 
 Live: **https://launch-anatomy.pages.dev** · [Report](https://launch-anatomy.pages.dev) · [Live monitor](https://launch-anatomy.pages.dev/live.html) · [Daily dashboard](https://launch-anatomy.pages.dev/dashboard.html) · [Token inspector](https://launch-anatomy.pages.dev/inspect.html)
 
+**Demo video (2:27):** https://youtu.be/jA-ZFQMX08w
+
 Launch Anatomy is an independent companion to [Trenchwatch](https://trenchwatch.dev), built by its creator. Trenchwatch supplies the launch labels; Launch Anatomy checks them against public market data from the CoinGecko API.
 
 ---

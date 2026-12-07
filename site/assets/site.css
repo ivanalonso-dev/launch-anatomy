@@ -122,3 +122,19 @@ footer .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 a.cg,a.cg-mark,a.cga{color:inherit}
 a.cg:hover,a.cg-mark:hover,a.cga:hover{color:var(--lime)}
 .share{display:inline-flex;align-items:center;gap:8px;margin-top:18px}
+/* mobile fixes */
+.tile{min-width:0}
+.tile .val{overflow-wrap:anywhere}
+.ep code{overflow-wrap:anywhere;min-width:0}
+@media (max-width:700px){
+  #f5-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ep{grid-template-columns:1fr;gap:4px}
+  .ep code{display:block;white-space:normal;margin-top:14px;font-size:12px}
+  .ep code:first-child{margin-top:0}
+  .ep .badge{justify-self:start;margin-bottom:2px}
+}
+@media (max-width:480px){
+  .tile{padding:14px 14px 12px}
+  .tile .val{font-size:28px}
+  #f5-tiles .tile .val{font-size:24px}
+}
